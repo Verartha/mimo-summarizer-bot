@@ -122,6 +122,8 @@ async def model_info(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle incoming text messages — summarize them."""
+    from url_extractor import extract_urls, extract_article_text
+
     text = update.message.text
 
     if not text or len(text.strip()) < 20:
@@ -132,6 +134,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     # Send typing indicator
     await update.message.chat.send_action("typing")
+
+    # Check if message contains URLs — fetch article content
+    urls = extract_urls(text)
+    if urls:
+        article_text = await extract_article_text(urls[0])
+        if article_text:
+            text = article_text
 
     # Generate summary
     summary = await summarize_text(text)
